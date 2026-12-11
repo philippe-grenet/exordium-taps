@@ -9,8 +9,9 @@ Only the projects are drawn as links. The tasks and the agenda lines carry a
 but they read as a list rather than as a page of underlined links, and <kbd>TAB</kbd>
 does not stop on them.
 
-On a graphical frame it is also what Emacs starts on, in place of `*scratch*` — see
-[At startup](#at-startup).
+It can also be what Emacs starts on, in place of `*scratch*` — see
+[At startup](#at-startup). That is off by default: the `welcome` tap provides the
+startup screen.
 
 The whole tap addresses `my/org-repo` (see [../common/before-init.el](../common/before-init.el)),
 so it is skipped entirely on a machine without the notes repo.
@@ -87,8 +88,11 @@ deleted since their last commit are skipped.
 
 ## At startup
 
-On a graphical frame, Emacs starts on the dashboard instead of `*scratch*`. It stands
-down in three cases, so it never gets in the way of what you actually asked for:
+With `my-dashboard-at-startup` set to t (from `~/.emacs.d/before-init.el`), Emacs
+starts on the dashboard instead of `*scratch*` on a graphical frame. Set
+`my-welcome-at-startup` to nil at the same time, or the welcome screen of the `welcome`
+tap, loaded after this one, ends up on top. The dashboard stands down in three cases,
+so it never gets in the way of what you actually asked for:
 
 - in a terminal (`emacs -nw`), where `*scratch*` is shown as before;
 - when files were named on the command line, or a desktop was restored — anything that
@@ -108,8 +112,7 @@ function returns *is* displayed, so a file named on the command line would land 
 split beside the dashboard, with the dashboard focused.
 
 Building the agenda is what the dashboard spends its time on — around 1.5s on a cold
-start, on top of Emacs's own init. Set `my-dashboard-at-startup` to nil (from
-`~/.emacs.d/before-init.el`, which is early enough to count) if that is not worth it.
+start, on top of Emacs's own init, which is why it is no longer the default.
 
 ## Settings
 
@@ -117,7 +120,7 @@ All of these are `M-x customize-group` `my-dashboard`:
 
 | Variable                    | Default              | Meaning                            |
 | --------------------------- | -------------------- | ---------------------------------- |
-| `my-dashboard-at-startup`   | `t`                  | Start on the dashboard, in a GUI   |
+| `my-dashboard-at-startup`   | `nil`                | Start on the dashboard, in a GUI   |
 | `my-dashboard-logo`         | `Exordium-mocha.png` | Image at the top, or nil for none  |
 | `my-dashboard-logo-width`   | `520`                | Logo width in pixels               |
 | `my-dashboard-agenda-days`  | `21`                 | Days of agenda to show             |

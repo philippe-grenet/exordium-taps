@@ -91,7 +91,7 @@ manager fights the explicit geometry."
 
 
 ;; Distraction-free mode
-(require 'darkroom)
+(use-package darkroom :ensure t :commands darkroom-mode)
 (defun distraction-free-mode ()
   (interactive)
   (darkroom-mode 'toggle)

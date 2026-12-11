@@ -441,8 +441,10 @@ from the top of FILE.  The spot is revealed when FILE is in Org mode."
 ;; visible effect in a terminal is that Emacs starts on *scratch* rather than
 ;; on the GNU Emacs splash.
 
-(defcustom my-dashboard-at-startup t
+(defcustom my-dashboard-at-startup nil
   "Whether Emacs should start on the dashboard rather than *scratch*.
+Off by default: the welcome tap provides the startup screen.  When turning
+this on, turn `my-welcome-at-startup' off.
 Only ever on a graphical frame: a terminal Emacs keeps its usual *scratch*.
 Setting this in `custom-file' comes too late to take effect for the session
 being started; set it from ~/.emacs.d/before-init.el instead."
