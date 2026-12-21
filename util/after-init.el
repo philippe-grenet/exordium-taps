@@ -518,7 +518,24 @@ order."
   (setq scroll-conservatively 101 ; important!
         scroll-margin 0)
   :config
-  (ultra-scroll-mode 1))
+  (ultra-scroll-mode 1)
+  ;; ultra-scroll turns on `pixel-scroll-precision-mode', whose minor-mode map
+  ;; binds <next>/<prior> and shadows the scroll remaps of
+  ;; `xwidget-webkit-mode-map'. Override that map in xwidget buffers.
+  (add-hook 'xwidget-webkit-mode-hook #'my-xwidget-webkit-page-keys))
+
+(defun my-xwidget-webkit-page-keys ()
+  "Make PageUp/PageDown scroll the WebKit view in xwidget buffers.
+Install a buffer-local override of `pixel-scroll-precision-mode-map'
+that inherits from it but binds <next> and <prior> to the xwidget
+scroll commands."
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent map pixel-scroll-precision-mode-map)
+    (define-key map (kbd "<next>")  #'xwidget-webkit-scroll-up)
+    (define-key map (kbd "<prior>") #'xwidget-webkit-scroll-down)
+    (setq-local minor-mode-overriding-map-alist
+                (cons (cons 'pixel-scroll-precision-mode map)
+                      minor-mode-overriding-map-alist))))
 
 
 ;; Vterm
