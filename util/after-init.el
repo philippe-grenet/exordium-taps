@@ -64,40 +64,42 @@ or comment block. See also `repunctuate-sentences'."
 
 ;;; Transient scratch buffers, e.g. to draft a Slack message or an MSG.
 
-(defvar my/scratch-directory "~/Documents/scratch/"
-  "Directory offered by default when saving a `my/scratch' buffer.")
+(defvar my/scratch-file "~/Documents/scratch/scratch.md"
+  "File backing the permanent `my/scratch' buffer.")
 
-(defvar-local my/scratch-buffer-p nil
-  "Non-nil when this buffer was created by `my/scratch'.")
-;; Survive a major mode change, so F8 keeps recognizing the buffer.
-(put 'my/scratch-buffer-p 'permanent-local t)
+(defun my/scratch-buffer-p ()
+  "Return non-nil if the current buffer visits `my/scratch-file'."
+  (and buffer-file-name
+       (string= buffer-file-name (expand-file-name my/scratch-file))))
+
+;; Save the scratch buffer to its file after a few seconds of idle time, and
+;; leave every other buffer alone.
+(setq auto-save-visited-predicate #'my/scratch-buffer-p)
+(auto-save-visited-mode 1)
 
 (defun my/scratch ()
-  "Create a transient markdown buffer, or dispose of the current one.
-When the current buffer is already a scratch buffer, copy its whole
-content to the clipboard and kill it without asking to save.
-Otherwise create a new scratch buffer in `markdown-mode' whose
-default directory is `my/scratch-directory', so that \\[save-buffer]
-offers to save it there."
+  "Show the permanent scratch buffer, or copy it and hide it.
+When the current buffer visits `my/scratch-file', save it, copy its
+whole content to the clipboard and return to the previous buffer.
+Otherwise visit `my/scratch-file' and select its content if any, so
+that typing replaces the previous draft (see `delete-selection-mode')
+while moving point or \\[keyboard-quit] keeps it for editing."
   (interactive)
-  (if my/scratch-buffer-p
-      (let ((text (buffer-substring-no-properties (point-min) (point-max)))
-            ;; Bypass `exordium--scratch-kill-buffer-query-function', which
-            ;; asks before killing an unsaved buffer named "scratch-...".
-            (kill-buffer-query-functions nil))
+  (if (my/scratch-buffer-p)
+      (let ((text (buffer-substring-no-properties (point-min) (point-max))))
+        (save-buffer)
         (kill-new text)
-        (set-buffer-modified-p nil)
-        (kill-buffer)
+        (deactivate-mark)
+        (quit-window)
         (message "Scratch copied to clipboard (%d characters)" (length text)))
-    (let ((dir (expand-file-name my/scratch-directory))
-          (buffer (generate-new-buffer
-                   (format-time-string "scratch-%Y%m%d-%H%M%S.md"))))
-      (make-directory dir t)
-      (switch-to-buffer buffer)
-      (markdown-mode)
-      (setq-local default-directory dir
-                  buffer-offer-save nil
-                  my/scratch-buffer-p t))))
+    (let ((file (expand-file-name my/scratch-file)))
+      (make-directory (file-name-directory file) t)
+      (find-file file)
+      (unless (derived-mode-p 'markdown-mode)
+        (markdown-mode))
+      (when (> (buffer-size) 0)
+        (goto-char (point-min))
+        (push-mark (point-max) t t)))))
 
 (defalias 'note #'my/scratch)
 (defalias 'scratch #'my/scratch)
